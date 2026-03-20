@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulado - Lógica de Programação</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary-green: #36a832;
+      --external-bg: #435dc5;
+      --white: #ffffff;
+      --text-main: #2d3436;
+      --correct-green: #27ae60;
+      --wrong-red: #d63031;
+      --timer-orange: #e67e22;
+      --light-gray: #dfe6e9;
+      --soft-purple: #f3e8ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--external-bg);
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .header-title {
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 800;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .header-subtitle {
+      color: #f5f6fa;
+      text-align: center;
+      margin-top: -8px;
+      margin-bottom: 24px;
+      font-size: 1rem;
+    }
+
+    .header-logo {
+      max-width: 340px;
+      height: auto;
+      margin-bottom: 30px;
+      display: block;
+    }
+
+    .quiz-container {
+      background: var(--white);
+      width: 100%;
+      max-width: 920px;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+      position: relative;
+    }
+
+    .timer-box {
+      position: absolute;
+      top: -20px;
+      right: 40px;
+      background: var(--timer-orange);
+      color: white;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      font-size: 1.1rem;
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      margin: 25px 0;
+      gap: 15px;
+    }
+
+    .progress-bar-bg {
+      flex-grow: 1;
+      height: 10px;
+      background: var(--light-gray);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      height: 100%;
+      background: var(--primary-green);
+      width: 0%;
+      transition: 0.4s;
+    }
+
+    .question-box h2 {
+      font-size: 1.18rem;
+      min-height: 95px;
+      line-height: 1.6;
+      color: var(--text-main);
+      margin-bottom: 25px;
+    }
+
+    .question-category {
+      display: inline-block;
+      background: #edf7ed;
+      color: #1f7a1f;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .option {
+      border: 2px solid #edeff0;
+      padding: 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #fff;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      min-height: 78px;
+      line-height: 1.45;
+    }
+
+    .option:hover {
+      border-color: var(--primary-green);
+      background: #f7fff7;
+      transform: translateY(-1px);
+    }
+
+    .option.selected {
+      border-color: var(--primary-green);
+      background: #ebfaeb;
+      box-shadow: 0 0 0 1px var(--primary-green);
+    }
+
+    .nav-footer {
+      margin-top: 40px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 14px 35px;
+      border-radius: 10px;
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 1rem;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .btn-back {
+      background: var(--light-gray);
+      color: #636e72;
+    }
+
+    .btn-next {
+      background: var(--primary-green);
+      color: white;
+    }
+
+    .btn-finish {
+      background: var(--correct-green);
+      color: white;
+    }
+
+    #result-screen {
+      display: none;
+      text-align: center;
+    }
+
+    .chart-container {
+      width: 300px;
+      margin: 25px auto;
+    }
+
+    .score-badge {
+      font-size: 4rem;
+      color: var(--primary-green);
+      font-weight: 900;
+      margin: 10px 0;
+    }
+
+    .review-area {
+      text-align: left;
+      margin-top: 30px;
+      max-height: 450px;
+      overflow-y: auto;
+      border-top: 2px solid #eee;
+      padding-top: 20px;
+    }
+
+    .review-item {
+      background: #fff5f5;
+      border-left: 6px solid var(--wrong-red);
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+    }
+
+    .explanation-box {
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 1px dashed #fab1a0;
+      font-size: 0.95rem;
+      color: #444;
+      line-height: 1.5;
+    }
+
+    .approved {
+      color: var(--correct-green);
+    }
+
+    .warning {
+      color: #e67e22;
+    }
+
+    .danger {
+      color: var(--wrong-red);
+    }
+
+    @media (max-width: 700px) {
+      .quiz-container {
+        padding: 28px 20px;
+      }
+
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-box {
+        position: static;
+        margin-bottom: 18px;
+        display: inline-block;
+      }
+
+      .header-logo {
+        max-width: 90%;
+      }
+
+      .question-box h2 {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="header-title">Firjan SENAI Sapucaí - Centro de Referência em TI</h1>
+  <p class="header-subtitle">Simulado Prático - Lógica de Programação (DIGITECH)</p>
+
+  <!-- Troque a imagem abaixo pelo caminho correto do seu logo -->
+  <img src="logo-senai.png" alt="Logotipo DigiTech Senai" class="header-logo" />
+
+  <div class="quiz-container">
+    <div class="timer-box">Tempo: <span id="timer">35:00</span></div>
+
+    <div id="quiz-content">
+      <h2 style="text-align: center; color: var(--text-main); margin-bottom: 10px;">
+        Simulado Prático - Metodologia SENAI / Situações de Aprendizagem
+      </h2>
+
+      <div class="header-info">
+        <span id="counterText" style="font-weight: bold; min-width: 120px;">Questão 1/30</span>
+        <div class="progress-bar-bg">
+          <div id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-box">
+        <div class="question-category" id="questionCategory">Categoria</div>
+        <h2 id="questionText">Aguardando...</h2>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="nav-footer">
+        <button class="btn-back" onclick="prevQuestion()" id="btnBack">Anterior</button>
+        <button class="btn-next" onclick="nextQuestion()" id="btnNext">Próximo</button>
+        <button class="btn-finish" onclick="calculateScore()" id="btnFinish" style="display:none;">Finalizar e Ver Resultado</button>
+      </div>
+    </div>
+
+    <div id="result-screen">
+      <h1>Resultado da Avaliação</h1>
+      <div class="score-badge" id="finalScore">0 / 30</div>
+
+      <div class="chart-container">
+        <canvas id="scoreChart"></canvas>
+      </div>
+
+      <p id="performanceMessage" style="font-weight: bold; font-size: 1.2rem;"></p>
+      <div id="reviewArea" class="review-area"></div>
+
+      <button class="btn-next" onclick="location.reload()" style="margin-top:20px; width: 100%;">
+        Tentar Novamente
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        category: "Declaração de Variáveis",
+        q: "Na recepção de visitantes de uma empresa, deseja-se criar um algoritmo em Portugol que leia nome, sobrenome, sexo, CPF e setor desejado, e ao final exiba o nome completo e a mensagem 'Seja Bem-Vindo(a) à Empresa'. Qual alternativa apresenta a melhor estrutura inicial em Visualg?",
+        options: [
+          "algoritmo \"visitante\" var nome, sobrenome, sexo, cpf, setor: caractere inicio leia(nome, sobrenome, sexo, cpf, setor) escreva(\"Seja Bem-Vindo\") fimalgoritmo",
+          "algoritmo \"visitante\" var nome, sobrenome, sexo, setor: caractere cpf: caractere inicio leia(nome) leia(sobrenome) leia(sexo) leia(cpf) leia(setor) escreval(\"Visitante: \", nome, \" \", sobrenome) escreval(\"Seja Bem-Vindo(a) à Empresa\") fimalgoritmo",
+          "algoritmo \"visitante\" inicio nome <- 0 sobrenome <- 0 sexo <- 0 cpf <- 0 setor <- 0 escreva(nome) fim",
+          "algoritmo \"visitante\" var nome: inteiro cpf: real inicio leia(nome, cpf) escreval(\"Bem-vindo\") fimalgoritmo"
+        ],
+        correct: 1,
+        exp: "A alternativa correta declara as variáveis textuais adequadamente e realiza a leitura dos dados necessários, finalizando com a saída esperada. Em Visualg, para dados textuais, normalmente utiliza-se 'caractere'."
+      },
+      {
+        category: "Atribuição de Valores",
+        q: "No projeto social da SKC para jovens e adultos da comunidade do Borel, deseja-se ler nome, idade e esporte praticado. Qual alternativa mostra um exemplo correto de atribuição em Portugol?",
+        options: [
+          "idade = \"dezesseis\"",
+          "nome <- João",
+          "idade <- 16",
+          "esporte : futebol"
+        ],
+        correct: 2,
+        exp: "Em Visualg, a atribuição é feita com a seta '<-'. A variável idade deve receber um valor numérico sem aspas."
+      },
+      {
+        category: "Estrutura de Repetição",
+        q: "Uma empresa precisa cadastrar os nomes de 10 funcionários, seus cargos e salários brutos. Qual estrutura é mais adequada para repetir a leitura exatamente 10 vezes em Portugol?",
+        options: [
+          "se ... entao",
+          "enquanto ... faca",
+          "para i de 1 ate 10 faca",
+          "escolha"
+        ],
+        correct: 2,
+        exp: "Quando a quantidade de repetições é conhecida previamente, a estrutura 'para' é a mais indicada."
+      },
+      {
+        category: "Estrutura de Repetição",
+        q: "Na empresa de assistência técnica, será necessário ler 100 técnicos para calcular seus salários e estatísticas finais. Qual comando em Visualg representa melhor essa repetição fixa?",
+        options: [
+          "para contador de 1 ate 100 faca",
+          "enquanto tecnico = 100 faca",
+          "se contador <= 100 entao",
+          "repita contador = 100"
+        ],
+        correct: 0,
+        exp: "A estrutura 'para contador de 1 ate 100 faca' é a forma mais apropriada para repetições com quantidade conhecida."
+      },
+      {
+        category: "Variáveis",
+        q: "Em um algoritmo Visualg, qual tipo é mais adequado para armazenar o nome de um aluno do curso técnico?",
+        options: [
+          "inteiro",
+          "real",
+          "caractere",
+          "logico"
+        ],
+        correct: 2,
+        exp: "Nomes são dados textuais. Em Visualg, usa-se 'caractere' para armazenar texto."
+      },
+      {
+        category: "Variáveis",
+        q: "Qual tipo de variável deve ser usado para armazenar a idade de um estudante em Portugol?",
+        options: [
+          "inteiro",
+          "caractere",
+          "logico",
+          "vetor"
+        ],
+        correct: 0,
+        exp: "Idade normalmente é um valor inteiro, sem casas decimais."
+      },
+      {
+        category: "Variáveis",
+        q: "Qual tipo de variável é mais indicado para armazenar o salário bruto de um funcionário?",
+        options: [
+          "logico",
+          "caractere",
+          "real",
+          "inteiro apenas"
+        ],
+        correct: 2,
+        exp: "Salários podem possuir casas decimais, por isso o tipo 'real' é o mais adequado."
+      },
+      {
+        category: "Saída de Dados",
+        q: "Após ler o nome e o sobrenome de um visitante, qual comando exibe uma mensagem na tela em Visualg?",
+        options: [
+          "leia(\"Bem-vindo\")",
+          "escreval(\"Bem-vindo, \", nome, \" \", sobrenome)",
+          "var(\"Bem-vindo\")",
+          "inicio(\"Bem-vindo\")"
+        ],
+        correct: 1,
+        exp: "O comando 'escreval' é utilizado para saída de dados em Visualg."
+      },
+      {
+        category: "Entrada de Dados",
+        q: "Qual comando é usado em Visualg para receber dados digitados pelo usuário?",
+        options: [
+          "escreva",
+          "fim",
+          "leia",
+          "algoritmo"
+        ],
+        correct: 2,
+        exp: "O comando 'leia' é responsável pela entrada de dados."
+      },
+      {
+        category: "Lógica de Programação",
+        q: "Na lógica de programação, o algoritmo pode ser entendido como:",
+        options: [
+          "Um computador físico",
+          "Uma sequência lógica de passos para resolver um problema",
+          "Um tipo de memória do sistema",
+          "Um programa já compilado"
+        ],
+        correct: 1,
+        exp: "Algoritmo é uma sequência ordenada de instruções usada para resolver um problema."
+      },
+      {
+        category: "Sintaxe Visualg",
+        q: "Qual é a forma correta de iniciar um algoritmo no Visualg?",
+        options: [
+          "programa \"teste\"",
+          "algoritmo \"teste\"",
+          "inicio \"teste\"",
+          "funcao \"teste\""
+        ],
+        correct: 1,
+        exp: "No Visualg, o cabeçalho do programa começa com a palavra-chave 'algoritmo'."
+      },
+      {
+        category: "Sintaxe Visualg",
+        q: "Qual palavra delimita o início do bloco principal de comandos no Visualg?",
+        options: [
+          "fimalgoritmo",
+          "var",
+          "inicio",
+          "entao"
+        ],
+        correct: 2,
+        exp: "Após a declaração das variáveis, utiliza-se 'inicio' para começar o bloco principal do algoritmo."
+      },
+      {
+        category: "Seleção Simples",
+        q: "Um instrutor quer verificar se o aluno foi aprovado com nota maior ou igual a 7. Qual estrutura é mais adequada?",
+        options: [
+          "para",
+          "se",
+          "enquanto",
+          "leia"
+        ],
+        correct: 1,
+        exp: "A estrutura 'se' é usada para tomar decisões com base em uma condição."
+      },
+      {
+        category: "Seleção Simples",
+        q: "Qual alternativa representa corretamente uma estrutura condicional simples em Portugol?",
+        options: [
+          "se media >= 7 entao escreval(\"Aprovado\") fimse",
+          "para media >= 7 faca escreval(\"Aprovado\")",
+          "enquanto media >= 7 faca escreval(\"Aprovado\")",
+          "media >= 7 <- escreval(\"Aprovado\")"
+        ],
+        correct: 0,
+        exp: "A estrutura 'se ... entao ... fimse' é a forma correta de expressar uma seleção simples."
+      },
+      {
+        category: "Seleção Composta",
+        q: "Em um sistema escolar, deseja-se informar 'Aprovado' se a média for maior ou igual a 7, senão 'Reprovado'. Qual estrutura atende melhor a esse caso?",
+        options: [
+          "se ... senao",
+          "para",
+          "enquanto",
+          "algoritmo"
+        ],
+        correct: 0,
+        exp: "Quando existem dois caminhos possíveis, o uso de 'se ... senao' é o mais adequado."
+      },
+      {
+        category: "Operadores Relacionais",
+        q: "Qual operador representa 'maior ou igual' em Portugol?",
+        options: [
+          ">=",
+          "<=",
+          "<>",
+          "="
+        ],
+        correct: 0,
+        exp: "O operador '>=' verifica se um valor é maior ou igual ao outro."
+      },
+      {
+        category: "Operadores Relacionais",
+        q: "No controle de acesso da empresa, deseja-se verificar se a idade do visitante é diferente de 18. Qual operador representa 'diferente' em Visualg?",
+        options: [
+          "==",
+          "!=",
+          "<>",
+          "><"
+        ],
+        correct: 2,
+        exp: "No Portugol/Visualg, o operador '<>' representa diferença."
+      },
+      {
+        category: "Operadores Lógicos",
+        q: "Em um cadastro, deseja-se validar se a idade é maior ou igual a 18 e se a pessoa possui documento. Qual operador lógico representa 'e'?",
+        options: [
+          "ou",
+          "nao",
+          "e",
+          "xor"
+        ],
+        correct: 2,
+        exp: "O operador lógico 'e' exige que as duas condições sejam verdadeiras."
+      },
+      {
+        category: "Repetição - Enquanto",
+        q: "Qual situação combina melhor com a estrutura 'enquanto'?",
+        options: [
+          "Repetir exatamente 10 vezes",
+          "Executar enquanto uma condição for verdadeira",
+          "Tomar uma decisão entre duas opções",
+          "Somente declarar variáveis"
+        ],
+        correct: 1,
+        exp: "A estrutura 'enquanto' é ideal quando não se sabe exatamente quantas repetições ocorrerão, mas existe uma condição de continuidade."
+      },
+      {
+        category: "Repetição - Enquanto",
+        q: "Qual trecho está correto em Portugol para repetir enquanto contador for menor ou igual a 5?",
+        options: [
+          "enquanto contador <= 5 faca escreval(contador) contador <- contador + 1 fimenquanto",
+          "para contador <= 5 faca",
+          "se contador <= 5 entao contador <- contador + 1",
+          "repita contador <= 5"
+        ],
+        correct: 0,
+        exp: "A estrutura 'enquanto ... faca ... fimenquanto' é a forma correta para esse tipo de repetição."
+      },
+      {
+        category: "Repetição - Para",
+        q: "Qual variável normalmente é utilizada como contador em uma estrutura 'para'?",
+        options: [
+          "Uma variável de controle, como i",
+          "Apenas variáveis do tipo caractere",
+          "Uma constante",
+          "Nenhuma variável"
+        ],
+        correct: 0,
+        exp: "O laço 'para' geralmente utiliza uma variável de controle, como i, j ou contador."
+      },
+      {
+        category: "Cálculo com Variáveis",
+        q: "Na folha de pagamento, o vale transporte desconta 6% do salário bruto. Qual expressão calcula corretamente esse desconto?",
+        options: [
+          "vt <- salarioBruto / 6",
+          "vt <- salarioBruto * 0.06",
+          "vt <- salarioBruto + 6",
+          "vt <- 6 / salarioBruto"
+        ],
+        correct: 1,
+        exp: "Para calcular 6% de um valor, multiplica-se o salário bruto por 0.06."
+      },
+      {
+        category: "Cálculo com Variáveis",
+        q: "Se um funcionário tem salário bruto de 2000, desconto de vale transporte de 6%, vale alimentação de 4% e INSS de 8%, qual fórmula melhor representa o salário líquido?",
+        options: [
+          "salLiquido <- salarioBruto + vt + va + inss",
+          "salLiquido <- salarioBruto - (vt + va + inss)",
+          "salLiquido <- vt + va + inss",
+          "salLiquido <- salarioBruto * vt * va * inss"
+        ],
+        correct: 1,
+        exp: "O salário líquido é o salário bruto menos a soma dos descontos."
+      },
+      {
+        category: "Situação Problema",
+        q: "Na SKC, deseja-se registrar nome, idade e esporte praticado pelos participantes do projeto social. Qual alternativa demonstra corretamente uma sequência coerente de algoritmo em Visualg?",
+        options: [
+          "Declarar as variáveis, ler os dados e exibir as informações",
+          "Exibir resultado sem ler dados",
+          "Somente declarar variáveis sem usar inicio",
+          "Usar apenas enquanto sem condição"
+        ],
+        correct: 0,
+        exp: "Seguindo a lógica de programação, primeiro declaramos variáveis, depois lemos os dados e por fim exibimos os resultados."
+      },
+      {
+        category: "Seleção",
+        q: "Em um algoritmo de pagamento dos técnicos, o valor da hora depende do nível 1, 2 ou 3. Qual estrutura é mais adequada para decidir o valor por hora com base no nível?",
+        options: [
+          "para",
+          "se ... senao se",
+          "enquanto",
+          "leia"
+        ],
+        correct: 1,
+        exp: "Como existem diferentes possibilidades de acordo com o nível, a decisão pode ser feita com 'se ... senao se'."
+      },
+      {
+        category: "Contextualização SENAI",
+        q: "Em uma proposta MESEP, o aluno precisa compreender o problema, identificar os dados de entrada, processar as informações e apresentar a saída. Essa sequência corresponde a:",
+        options: [
+          "Entrada, processamento e saída",
+          "Apenas repetição",
+          "Somente declaração de variáveis",
+          "Somente interface gráfica"
+        ],
+        correct: 0,
+        exp: "A base da lógica de programação é composta por entrada de dados, processamento e saída de informações."
+      },
+      {
+        category: "Acumuladores",
+        q: "Ao final da leitura dos 10 funcionários, deseja-se mostrar o total dos salários brutos. Qual recurso lógico deve ser usado?",
+        options: [
+          "Acumulador",
+          "Comparador apenas",
+          "Variável lógica",
+          "Comando leia"
+        ],
+        correct: 0,
+        exp: "Para somar valores ao longo de várias repetições, usamos um acumulador, como totalBrutos <- totalBrutos + salarioBruto."
+      },
+      {
+        category: "Acumuladores",
+        q: "Para calcular a média dos salários dos 100 técnicos, após somar todos os salários, deve-se:",
+        options: [
+          "Multiplicar a soma por 100",
+          "Dividir a soma pela quantidade de técnicos",
+          "Subtrair a soma de 100",
+          "Usar apenas escreval"
+        ],
+        correct: 1,
+        exp: "A média é calculada dividindo-se a soma total pela quantidade de elementos."
+      },
+      {
+        category: "Contadores",
+        q: "No algoritmo dos técnicos, para contar quantos são do nível 1, qual é a lógica correta?",
+        options: [
+          "nivel1 <- nivel1 + 1 quando o nível informado for 1",
+          "nivel1 <- salario + 1",
+          "nivel1 <- nivel1 / 1",
+          "nivel1 <- falso"
+        ],
+        correct: 0,
+        exp: "Para contar ocorrências, usamos um contador incrementado em 1 quando a condição é satisfeita."
+      },
+      {
+        category: "Erros Lógicos",
+        q: "Qual situação representa um erro lógico em um algoritmo?",
+        options: [
+          "Declarar corretamente uma variável",
+          "Ler os dados antes de processar",
+          "Calcular o salário líquido somando os descontos ao salário bruto",
+          "Usar escreval para exibir resultados"
+        ],
+        correct: 2,
+        exp: "Somar descontos ao salário bruto geraria um resultado incorreto. Isso caracteriza erro lógico."
+      },
+      {
+        category: "Leitura e Escrita",
+        q: "Qual alternativa melhor representa o objetivo de um algoritmo introdutório em Lógica de Programação no contexto do SENAI?",
+        options: [
+          "Resolver situações reais por meio de passos lógicos e organizados",
+          "Apenas memorizar comandos sem contexto",
+          "Criar telas gráficas complexas desde o início",
+          "Trabalhar somente com banco de dados"
+        ],
+        correct: 0,
+        exp: "Na educação profissional, o foco é resolver problemas reais com raciocínio lógico, organização e aplicação prática."
+      }
+    ];
+
+    let currentIdx = 0;
+    let selectedAnswers = Array(questions.length).fill(null);
+    let timeLeft = 59 * 60;
+    let timerInterval;
+
+    function formatTime(seconds) {
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      document.getElementById("timer").innerText = formatTime(timeLeft);
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = formatTime(timeLeft);
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          calculateScore();
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const item = questions[currentIdx];
+
+      document.getElementById("questionCategory").innerText = item.category;
+      document.getElementById("questionText").innerText = item.q;
+      document.getElementById("counterText").innerText = `Questão ${currentIdx + 1}/${questions.length}`;
+      document.getElementById("progress-fill").style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const div = document.createElement("div");
+        div.className = `option ${selectedAnswers[currentIdx] === i ? "selected" : ""}`;
+        div.innerText = opt;
+        div.onclick = () => {
+          selectedAnswers[currentIdx] = i;
+          renderQuestion();
+        };
+        grid.appendChild(div);
+      });
+
+      document.getElementById("btnBack").disabled = currentIdx === 0;
+      document.getElementById("btnNext").style.display = currentIdx === questions.length - 1 ? "none" : "block";
+      document.getElementById("btnFinish").style.display = currentIdx === questions.length - 1 ? "block" : "none";
+    }
+
+    function nextQuestion() {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    }
+
+    function calculateScore() {
+      clearInterval(timerInterval);
+
+      let score = 0;
+      let reviewHtml = "";
+
+      questions.forEach((q, i) => {
+        if (selectedAnswers[i] === q.correct) {
+          score++;
+        } else {
+          const respostaUsuario = selectedAnswers[i] !== null ? q.options[selectedAnswers[i]] : "Não respondida";
+
+          reviewHtml += `
+            <div class="review-item">
+              <strong>${i + 1}. ${q.q}</strong><br><br>
+              <strong>Categoria:</strong> ${q.category}<br>
+              <strong>Sua resposta:</strong> <span style="color: var(--wrong-red); font-weight: bold;">${respostaUsuario}</span><br>
+              <strong>Correta:</strong> <span style="color: var(--correct-green); font-weight: bold;">${q.options[q.correct]}</span>
+
+              <div class="explanation-box">
+                <b>Explicação Técnica:</b> ${q.exp}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      document.getElementById("quiz-content").style.display = "none";
+      document.querySelector(".timer-box").style.display = "none";
+      document.getElementById("result-screen").style.display = "block";
+      document.getElementById("finalScore").innerText = `${score} / ${questions.length}`;
+
+      const percentage = (score / questions.length) * 100;
+      const performanceMessage = document.getElementById("performanceMessage");
+
+      if (percentage >= 70) {
+        performanceMessage.innerHTML = `<span class="approved">Status: Você foi aprovado no simulado! (${percentage.toFixed(0)}%)</span>`;
+      } else if (percentage >= 50) {
+        performanceMessage.innerHTML = `<span class="warning">Status: Bom desempenho, mas ainda precisa reforçar alguns conceitos. (${percentage.toFixed(0)}%)</span>`;
+      } else {
+        performanceMessage.innerHTML = `<span class="danger">Status: Continue estudando lógica, variáveis, seleção e repetição. (${percentage.toFixed(0)}%)</span>`;
+      }
+
+      new Chart(document.getElementById("scoreChart"), {
+        type: "pie",
+        data: {
+          labels: ["Acertos", "Erros"],
+          datasets: [{
+            data: [score, questions.length - score],
+            backgroundColor: ["#27ae60", "#d63031"],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: "bottom"
+            }
+          }
+        }
+      });
+
+      document.getElementById("reviewArea").innerHTML =
+        reviewHtml || "<h3 style='color: var(--correct-green);'>Parabéns! 100% de aproveitamento.</h3>";
+    }
+
+    renderQuestion();
+    startTimer();
+  </script>
+</body>
+</html>
